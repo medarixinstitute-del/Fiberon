@@ -25,9 +25,13 @@ export default function RootLayout({ children }) {
             <nav className="navlinks">
               <Link href="/#packages">Packages</Link>
               <Link href="/customer">My Package</Link>
+              <Link href="/complaint">Complaint</Link>
               <a href={waLink("Assalam o Alaikum, mujhe Fiberon new connection chahiye.")} target="_blank" rel="noreferrer">
                 WhatsApp
               </a>
+              <Link href="/admin" className="btn btn-cyan btn-small">
+                Admin Login
+              </Link>
             </nav>
           </div>
         </header>
@@ -41,6 +45,7 @@ export default function RootLayout({ children }) {
             </div>
             <div className="footer-links">
               <Link href="/customer">My Package / Renew</Link>
+              <Link href="/complaint">Complaint Portal</Link>
               <Link href="/privacy">Privacy Policy</Link>
               <Link href="/refund">Refund Policy</Link>
               <Link href="/terms">Terms</Link>

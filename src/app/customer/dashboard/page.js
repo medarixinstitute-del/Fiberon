@@ -94,6 +94,9 @@ export default async function CustomerDashboard() {
           <a className="btn btn-green" href={waLink(`Assalam o Alaikum, main Fiberon customer ${c.id} hoon. Mujhe madad chahiye.`)} target="_blank" rel="noreferrer">
             WhatsApp Support
           </a>
+          <Link className="btn btn-outline-dark" href="/complaint">
+            Complaint Karein
+          </Link>
           <form action="/api/customer/logout" method="post">
             <button className="btn btn-navy" type="submit">Logout</button>
           </form>

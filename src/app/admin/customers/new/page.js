@@ -14,7 +14,7 @@ export default async function NewCustomerPage() {
       <AdminNav />
       <div className="panel panel-wide">
         <p className="muted" style={{ marginBottom: 18 }}>
-          Customer ID khud random banegi (jaise FIB-4821). Save karne ke baad ID
+          Customer ID khud banegi, FIB100 se agay number barhta jayega (jaise FIB101). Save karne ke baad ID
           customer ko WhatsApp par bhej dein.
         </p>
         <CustomerForm submitLabel="Add Customer" />

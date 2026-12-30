@@ -9,8 +9,8 @@ export async function POST(req) {
     return NextResponse.redirect(new URL("/customer?busy=1", url), 303);
   }
   const form = await req.formData();
-  let id = String(form.get("customer_id") || "").trim().toUpperCase();
-  if (/^\d{4,5}$/.test(id)) id = `FIB-${id}`;
+  let id = String(form.get("customer_id") || "").trim().toUpperCase().replace(/[\s-]/g, "");
+  if (/^\d+$/.test(id)) id = `FIB${id}`;
   const customer = id ? await getCustomer(id) : null;
   if (!customer) {
     // Generic error: never reveal whether an ID exists in another form.

@@ -6,6 +6,7 @@ import { PACKAGES } from "../../../../lib/constants";
 import AdminNav from "../../../../components/AdminNav";
 import CustomerForm from "../../../../components/CustomerForm";
 import StatusBadge from "../../../../components/StatusBadge";
+import WhatsAppLink from "../../../../components/WhatsAppLink";
 
 export const dynamic = "force-dynamic";
 
@@ -34,7 +35,7 @@ export default async function AdminCustomerDetail({ params, searchParams }) {
       <div className="kv">
         <div><span>Package</span><b>{c.package_mbps} Mbps — {money(c.monthly_fee)}/mo</b></div>
         <div><span>Deadline</span><b>{fmtDate(c.deadline_date)}{days !== null ? ` (${days} din)` : ""}</b></div>
-        <div><span>Phone / WhatsApp</span><b>{c.phone_whatsapp || "Not set"}</b></div>
+        <div><span>Phone / WhatsApp</span><b>{c.phone_whatsapp ? <WhatsAppLink phone={c.phone_whatsapp} text={`Assalam o Alaikum, Fiberon ki taraf se aap ke package (${c.id}) ke baray mein message hai.`} /> : "Not set"}</b></div>
         <div><span>Location</span><b>{c.location_address || "Not set"}</b></div>
       </div>
 

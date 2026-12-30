@@ -68,6 +68,16 @@ async function getPool() {
         created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
         confirmed_at TIMESTAMPTZ
       );
+      CREATE TABLE IF NOT EXISTS complaints (
+        id TEXT PRIMARY KEY,
+        customer_id TEXT NOT NULL REFERENCES customers(id),
+        type TEXT NOT NULL DEFAULT 'Other',
+        message TEXT NOT NULL DEFAULT '',
+        contact_phone TEXT NOT NULL DEFAULT '',
+        status TEXT NOT NULL DEFAULT 'Open',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+        resolved_at TIMESTAMPTZ
+      );
       CREATE TABLE IF NOT EXISTS settings (
         key TEXT PRIMARY KEY,
         value TEXT NOT NULL DEFAULT ''
@@ -92,7 +102,7 @@ function seedLocal() {
   return {
     customers: [
       {
-        id: "FIB-1111", full_name: "Demo Customer One", phone_whatsapp: "0300-0000001",
+        id: "FIB901", full_name: "Demo Customer One", phone_whatsapp: "0300-0000001",
         location_address: "Demo Street, Halah Pur", router_place: "Home",
         package_mbps: 6, monthly_fee: 2200, panel_price: null,
         installation_date: inDays(-60), installation_charges: 8000,
@@ -100,7 +110,7 @@ function seedLocal() {
         status: "Active", notes: "Fake demo record",
       },
       {
-        id: "FIB-2222", full_name: "Demo Customer Two", phone_whatsapp: "0300-0000002",
+        id: "FIB902", full_name: "Demo Customer Two", phone_whatsapp: "0300-0000002",
         location_address: "Demo Bazaar, Halah Pur", router_place: "Shop",
         package_mbps: 10, monthly_fee: 3200, panel_price: null,
         installation_date: inDays(-90), installation_charges: 10000,
@@ -108,7 +118,7 @@ function seedLocal() {
         status: "Active", notes: "Fake demo record, expiring soon",
       },
       {
-        id: "FIB-3333", full_name: "Demo Customer Three", phone_whatsapp: "0300-0000003",
+        id: "FIB903", full_name: "Demo Customer Three", phone_whatsapp: "0300-0000003",
         location_address: "Demo Mohalla, Halah Pur", router_place: "Home",
         package_mbps: 6, monthly_fee: 2200, panel_price: null,
         installation_date: inDays(-120), installation_charges: 9000,
@@ -118,6 +128,7 @@ function seedLocal() {
     ],
     payments: [],
     renewal_requests: [],
+    complaints: [],
     settings: {},
   };
 }
@@ -128,6 +139,7 @@ function loadLocal() {
     const mtime = fs.statSync(LOCAL_FILE).mtimeMs;
     if (localCache && mtime === localMtime) return localCache;
     localCache = JSON.parse(fs.readFileSync(LOCAL_FILE, "utf8"));
+    if (!Array.isArray(localCache.complaints)) localCache.complaints = [];
     localMtime = mtime;
   } catch {
     if (!localCache) {
@@ -189,13 +201,14 @@ function cleanCustomerData(data) {
   if (!out.status) out.status = "Active";
   return out;
 }
-async function randomCustomerId() {
-  for (let i = 0; i < 200; i++) {
-    const n = crypto.randomInt(1000, 10000);
-    const id = `FIB-${n}`;
-    if (!(await getCustomer(id))) return id;
+async function nextCustomerId() {
+  const rows = await listCustomers();
+  let max = 99;
+  for (const c of rows) {
+    const m = /^FIB(\d+)$/.exec(String(c.id || "").toUpperCase());
+    if (m) max = Math.max(max, Number(m[1]));
   }
-  return `FIB-${crypto.randomInt(10000, 100000)}`;
+  return `FIB${max + 1}`;
 }
 
 // ---- customers -------------------------------------------------------------
@@ -237,7 +250,7 @@ export async function getCustomer(id) {
 
 export async function createCustomer(data) {
   const clean = cleanCustomerData(data);
-  const id = data.id ? String(data.id).trim().toUpperCase() : await randomCustomerId();
+  const id = data.id ? String(data.id).trim().toUpperCase() : await nextCustomerId();
   if (usePg) {
     const db = await getPool();
     const cols = ["id", ...CUSTOMER_FIELDS];
@@ -458,6 +471,7 @@ export async function saveSettings(values) {
 export async function dashboardStats() {
   const customers = await listCustomers();
   const pending = (await listRenewalRequests("pending")).length;
+  const openComplaints = (await listComplaints("Open")).length;
   const byStatus = {};
   for (const c of customers) {
     const s = customerStatus(c);
@@ -473,6 +487,7 @@ export async function dashboardStats() {
       .filter((c) => customerStatus(c) !== "Inactive")
       .reduce((sum, c) => sum + c.monthly_fee, 0),
     pendingRenewals: pending,
+    openComplaints,
     today: todayISO(),
   };
 }
@@ -513,4 +528,81 @@ export async function importCustomers(rows) {
     }
   }
   return { inserted, updated, skipped };
+}
+
+// ---- complaints ------------------------------------------------------------
+export const COMPLAINT_TYPES = [
+  "No Internet",
+  "Slow Speed",
+  "Frequent Disconnection",
+  "Billing",
+  "Other",
+];
+
+export async function createComplaint({ customer_id, type, message, contact_phone }) {
+  const row = {
+    id: crypto.randomUUID(),
+    customer_id,
+    type: COMPLAINT_TYPES.includes(type) ? type : "Other",
+    message: String(message || "").trim().slice(0, 2000),
+    contact_phone: String(contact_phone || "").trim().slice(0, 30),
+    status: "Open",
+    created_at: new Date().toISOString(),
+    resolved_at: null,
+  };
+  if (usePg) {
+    const db = await getPool();
+    await db.query(
+      "INSERT INTO complaints (id, customer_id, type, message, contact_phone, status) VALUES ($1,$2,$3,$4,$5,$6)",
+      [row.id, row.customer_id, row.type, row.message, row.contact_phone, row.status]
+    );
+  } else {
+    const local = loadLocal();
+    if (!Array.isArray(local.complaints)) local.complaints = [];
+    local.complaints.push(row);
+    saveLocal();
+  }
+  return row;
+}
+
+export async function listComplaints(status = "") {
+  let rows;
+  if (usePg) {
+    const db = await getPool();
+    rows = (
+      await db.query(
+        `SELECT cp.*, c.full_name, c.phone_whatsapp
+         FROM complaints cp JOIN customers c ON c.id = cp.customer_id
+         ORDER BY cp.created_at DESC`
+      )
+    ).rows;
+  } else {
+    const local = loadLocal();
+    rows = (local.complaints || [])
+      .map((cp) => {
+        const c = local.customers.find((x) => x.id === cp.customer_id) || {};
+        return { ...cp, full_name: c.full_name || "", phone_whatsapp: c.phone_whatsapp || "" };
+      })
+      .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+  }
+  return status ? rows.filter((r) => r.status === status) : rows;
+}
+
+export async function setComplaintStatus(id, status) {
+  const next = status === "Resolved" ? "Resolved" : "Open";
+  if (usePg) {
+    const db = await getPool();
+    const { rows } = await db.query(
+      "UPDATE complaints SET status = $2, resolved_at = CASE WHEN $2 = 'Resolved' THEN now() ELSE NULL END WHERE id = $1 RETURNING *",
+      [id, next]
+    );
+    return rows[0] || null;
+  }
+  const local = loadLocal();
+  const row = (local.complaints || []).find((cp) => cp.id === id);
+  if (!row) return null;
+  row.status = next;
+  row.resolved_at = next === "Resolved" ? new Date().toISOString() : null;
+  saveLocal();
+  return row;
 }

@@ -8,7 +8,7 @@ export default async function CustomerLookupPage({ searchParams }) {
         <p className="kicker">Customer Portal</p>
         <h2>Apna Package Dekhein</h2>
         <p className="lead">
-          Apni Customer ID likhein, jaise <strong>FIB-1234</strong>. Aap ko apna
+          Apni Customer ID likhein, jaise <strong>FIB101</strong>. Aap ko apna
           package, deadline aur renew options nazar ayenge.
         </p>
         {params?.error && (
@@ -25,7 +25,7 @@ export default async function CustomerLookupPage({ searchParams }) {
             <input
               id="customer_id"
               name="customer_id"
-              placeholder="FIB-1234"
+              placeholder="FIB101"
               autoComplete="off"
               required
               style={{ textTransform: "uppercase" }}

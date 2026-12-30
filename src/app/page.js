@@ -28,6 +28,9 @@ export default function HomePage() {
             <Link className="btn btn-outline" href="/customer">
               My Package / Renew
             </Link>
+            <Link className="btn btn-outline" href="/complaint">
+              Complaint Karein
+            </Link>
           </div>
         </div>
       </div>
@@ -39,6 +42,34 @@ export default function HomePage() {
           <div className="stat"><b>Halah Pur</b><span>Service area</span></div>
           <div className="stat"><b>From Rs. 2,200</b><span>Per month</span></div>
         </div>
+
+        <section className="showcase" aria-label="Fiberon network">
+          <figure className="showcase-card">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/images/router.jpg" alt="Modern WiFi router for fast home internet" loading="lazy" />
+            <figcaption>
+              <strong>Strong WiFi, Har Kamray Mein</strong>
+              <span>Modern router ke saath ghar aur shop mein smooth, unlimited internet.</span>
+            </figcaption>
+          </figure>
+          <figure className="showcase-card">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/images/tower.jpg" alt="Fiberon internet tower with antennas against the sky" loading="lazy" />
+            <figcaption>
+              <strong>Apna Local Network</strong>
+              <span>Halah Pur ke liye Fiberon ka apna network, 24 hours support ke saath.</span>
+            </figcaption>
+          </figure>
+        </section>
+
+        <section className="coming-soon" aria-label="Coming soon">
+          <span className="tag">COMING SOON</span>
+          <h2>Updated Jerry Network — Coming Soon</h2>
+          <p>
+            Fiberon apna network aur behtar bana raha hai. Updated Jerry Network ke
+            saath faster, more reliable internet jald aa raha hai.
+          </p>
+        </section>
 
         <section id="packages">
           <p className="kicker">Monthly Packages</p>

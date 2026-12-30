@@ -9,6 +9,7 @@ export default function AdminNav() {
         <Link href="/admin/customers">Customers</Link>
         <Link href="/admin/customers/new">Add Customer</Link>
         <Link href="/admin/renewals">Renewals</Link>
+        <Link href="/admin/complaints">Complaints</Link>
         <Link href="/admin/import">Import CSV</Link>
         <Link href="/admin/settings">Payment Settings</Link>
         <form action="/api/admin/logout" method="post">

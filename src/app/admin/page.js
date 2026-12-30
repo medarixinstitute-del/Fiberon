@@ -5,6 +5,7 @@ import { dashboardStats, listCustomers } from "../../lib/db";
 import { customerStatus, daysRemaining, fmtDate, money } from "../../lib/dates";
 import AdminNav from "../../components/AdminNav";
 import StatusBadge from "../../components/StatusBadge";
+import WhatsAppLink from "../../components/WhatsAppLink";
 
 export const dynamic = "force-dynamic";
 
@@ -17,13 +18,14 @@ export default async function AdminDashboard() {
     .sort((a, b) => (daysRemaining(a.deadline_date) ?? 9999) - (daysRemaining(b.deadline_date) ?? 9999));
 
   const cards = [
-    ["Total Customers", stats.total],
-    ["Active", stats.active],
-    ["Expiring in 7 Days", stats.expiringSoon],
-    ["Expired", stats.expired],
-    ["Deadline Not Set", stats.deadlineNotSet],
-    ["Monthly Collection", money(stats.monthlyCollection)],
-    ["Pending Renewals", stats.pendingRenewals],
+    ["Total Customers", stats.total, "/admin/customers"],
+    ["Active", stats.active, "/admin/customers?status=Active"],
+    ["Expiring in 7 Days", stats.expiringSoon, "/admin/customers?status=Expiring+soon"],
+    ["Expired", stats.expired, "/admin/customers?status=Expired"],
+    ["Deadline Not Set", stats.deadlineNotSet, "/admin/customers?status=Deadline+not+set"],
+    ["Monthly Collection", money(stats.monthlyCollection), "/admin/customers"],
+    ["Pending Renewals", stats.pendingRenewals, "/admin/renewals"],
+    ["Open Complaints", stats.openComplaints ?? 0, "/admin/complaints"],
   ];
 
   return (
@@ -32,8 +34,10 @@ export default async function AdminDashboard() {
       <h2>Dashboard</h2>
       <AdminNav />
       <div className="dash-grid">
-        {cards.map(([label, value]) => (
-          <div className="stat" key={label}><b>{value}</b><span>{label}</span></div>
+        {cards.map(([label, value, href]) => (
+          <Link className="stat stat-link" key={label} href={href} aria-label={`${label}: ${value}. Tafseel dekhein`}>
+            <b>{value}</b><span>{label}</span><small className="stat-cta">Dekhein →</small>
+          </Link>
         ))}
       </div>
 
@@ -58,7 +62,7 @@ export default async function AdminDashboard() {
             <tbody>
               {attention.map((c) => (
                 <tr key={c.id}>
-                  <td><strong>{c.full_name}</strong>{c.phone_whatsapp ? <><br /><span className="muted">{c.phone_whatsapp}</span></> : null}</td>
+                  <td><strong>{c.full_name}</strong>{c.phone_whatsapp ? <><br /><WhatsAppLink phone={c.phone_whatsapp} text={`Assalam o Alaikum, Fiberon ki taraf se aap ke package (${c.id}) ke baray mein message hai.`} /></> : null}</td>
                   <td>{c.id}</td>
                   <td>{c.package_mbps} Mbps<br />{money(c.monthly_fee)}</td>
                   <td>{fmtDate(c.deadline_date)}</td>

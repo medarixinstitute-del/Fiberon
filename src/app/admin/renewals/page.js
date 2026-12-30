@@ -4,6 +4,7 @@ import { isAdmin } from "../../../lib/auth";
 import { listRenewalRequests } from "../../../lib/db";
 import { fmtDate, money } from "../../../lib/dates";
 import AdminNav from "../../../components/AdminNav";
+import WhatsAppLink from "../../../components/WhatsAppLink";
 
 export const dynamic = "force-dynamic";
 
@@ -42,7 +43,8 @@ export default async function AdminRenewalsPage({ searchParams }) {
                 <tr key={r.id}>
                   <td>
                     <Link href={`/admin/customers/${r.customer_id}`}><strong>{r.full_name}</strong></Link>
-                    <br /><span className="muted">{r.customer_id}{r.phone_whatsapp ? ` • ${r.phone_whatsapp}` : ""}</span>
+                    <br /><span className="muted">{r.customer_id}</span>
+                    {r.phone_whatsapp ? <><br /><WhatsAppLink phone={r.phone_whatsapp} text={`Assalam o Alaikum, Fiberon renewal (${r.customer_id}) ke baray mein message hai.`} /></> : null}
                     <br /><span className="muted">Current deadline: {fmtDate(r.deadline_date)}</span>
                   </td>
                   <td>{r.package_mbps} Mbps</td>

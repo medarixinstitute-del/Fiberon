@@ -5,6 +5,7 @@ import { listCustomers } from "../../../lib/db";
 import { customerStatus, fmtDate, money } from "../../../lib/dates";
 import AdminNav from "../../../components/AdminNav";
 import StatusBadge from "../../../components/StatusBadge";
+import WhatsAppLink from "../../../components/WhatsAppLink";
 
 export const dynamic = "force-dynamic";
 
@@ -54,7 +55,7 @@ export default async function AdminCustomersPage({ searchParams }) {
                 <tr key={c.id}>
                   <td>
                     <strong>{c.full_name}</strong>
-                    {c.phone_whatsapp ? <><br /><span className="muted">{c.phone_whatsapp}</span></> : null}
+                    {c.phone_whatsapp ? <><br /><WhatsAppLink phone={c.phone_whatsapp} text={`Assalam o Alaikum, Fiberon ki taraf se aap ke package (${c.id}) ke baray mein message hai.`} /></> : null}
                     {c.router_place ? <><br /><span className="muted">Router: {c.router_place}</span></> : null}
                   </td>
                   <td>{c.id}</td>
