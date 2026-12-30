@@ -1,0 +1,12 @@
+# Netlify deploy config (primary recommended free host for Fiberon).
+# Next.js runs via the official Netlify Next.js Runtime plugin.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
+# Environment variables (DATABASE_URL, ADMIN_PASSWORD_HASH, SESSION_SECRET)
+# are set in Netlify dashboard: Site configuration -> Environment variables.
+# Never put real secrets or customer data in this file.
