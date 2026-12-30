@@ -62,12 +62,12 @@ export default async function AdminDashboard() {
             <tbody>
               {attention.map((c) => (
                 <tr key={c.id}>
-                  <td><strong>{c.full_name}</strong>{c.phone_whatsapp ? <><br /><WhatsAppLink phone={c.phone_whatsapp} text={`Assalam o Alaikum, Fiberon ki taraf se aap ke package (${c.id}) ke baray mein message hai.`} /></> : null}</td>
-                  <td>{c.id}</td>
-                  <td>{c.package_mbps} Mbps<br />{money(c.monthly_fee)}</td>
-                  <td>{fmtDate(c.deadline_date)}</td>
-                  <td><StatusBadge status={customerStatus(c)} /></td>
-                  <td><Link className="btn btn-navy btn-small" href={`/admin/customers/${c.id}`}>Open</Link></td>
+                  <td data-label="Customer"><strong>{c.full_name}</strong>{c.phone_whatsapp ? <><br /><WhatsAppLink phone={c.phone_whatsapp} text={`Assalam o Alaikum, Fiberon ki taraf se aap ke package (${c.id}) ke baray mein message hai.`} /></> : null}</td>
+                  <td data-label="ID">{c.id}</td>
+                  <td data-label="Package">{c.package_mbps} Mbps<br />{money(c.monthly_fee)}</td>
+                  <td data-label="Deadline">{fmtDate(c.deadline_date)}</td>
+                  <td data-label="Status"><StatusBadge status={customerStatus(c)} /></td>
+                  <td data-label=""><Link className="btn btn-navy btn-small" href={`/admin/customers/${c.id}`}>Open</Link></td>
                 </tr>
               ))}
             </tbody>

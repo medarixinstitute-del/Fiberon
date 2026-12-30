@@ -288,6 +288,90 @@ export async function updateCustomer(id, data) {
   return normCustomer(row);
 }
 
+// Normalize a customer ID typed by admin: FIB101, fib101, FIB-101 and bare
+// 101 all become FIB101. Returns null for anything else.
+export function normalizeCustomerId(input) {
+  const s = String(input || "").trim().toUpperCase().replace(/[\s-]/g, "");
+  const m = /^(?:FIB)?(\d{1,6})$/.exec(s);
+  if (!m) return null;
+  const n = parseInt(m[1], 10);
+  if (!n || n < 1) return null;
+  return `FIB${n}`;
+}
+
+// Rename a customer's ID, moving every linked record (payments, renewal
+// requests, complaints) with it. Returns { ok, id, changed } or
+// { ok: false, error: "invalid" | "duplicate" | "notfound" }.
+export async function renameCustomerId(currentId, newIdRaw) {
+  const newId = normalizeCustomerId(newIdRaw);
+  if (!newId) return { ok: false, error: "invalid" };
+  const current = await getCustomer(currentId);
+  if (!current) return { ok: false, error: "notfound" };
+  const oldId = current.id;
+  if (oldId === newId) return { ok: true, id: oldId, changed: false };
+
+  if (usePg) {
+    const db = await getPool();
+    const client = await db.connect();
+    try {
+      await client.query("BEGIN");
+      // Duplicate check on the normalized form, so FIB-101 also blocks FIB101.
+      const dup = await client.query(
+        `SELECT id FROM customers
+         WHERE upper(replace(replace(id, '-', ''), ' ', '')) = $1 AND id <> $2`,
+        [newId, oldId]
+      );
+      if (dup.rows.length) {
+        await client.query("ROLLBACK");
+        return { ok: false, error: "duplicate" };
+      }
+      // FKs reference customers(id) without ON UPDATE CASCADE, so inside one
+      // transaction: copy the customer row under the new ID, repoint every
+      // linked record, then delete the old row. Either all of it happens or
+      // none of it does.
+      const cols = CUSTOMER_FIELDS.join(", ");
+      const copied = await client.query(
+        `INSERT INTO customers (id, ${cols}, created_at, updated_at)
+         SELECT $2, ${cols}, created_at, now() FROM customers WHERE id = $1`,
+        [oldId, newId]
+      );
+      if (!copied.rowCount) {
+        await client.query("ROLLBACK");
+        return { ok: false, error: "notfound" };
+      }
+      for (const table of ["payments", "renewal_requests", "complaints"]) {
+        await client.query(
+          `UPDATE ${table} SET customer_id = $2 WHERE customer_id = $1`,
+          [oldId, newId]
+        );
+      }
+      await client.query("DELETE FROM customers WHERE id = $1", [oldId]);
+      await client.query("COMMIT");
+      return { ok: true, id: newId, changed: true };
+    } catch (err) {
+      try { await client.query("ROLLBACK"); } catch {}
+      if (err && err.code === "23505") return { ok: false, error: "duplicate" };
+      throw err;
+    } finally {
+      client.release();
+    }
+  }
+
+  const local = loadLocal();
+  const row = local.customers.find((c) => c.id === oldId);
+  if (!row) return { ok: false, error: "notfound" };
+  const taken = local.customers.some(
+    (c) => c.id !== oldId && normalizeCustomerId(c.id) === newId
+  );
+  if (taken) return { ok: false, error: "duplicate" };
+  row.id = newId;
+  for (const list of [local.payments, local.renewal_requests, local.complaints || []]) {
+    for (const r of list) if (r.customer_id === oldId) r.customer_id = newId;
+  }
+  saveLocal();
+  return { ok: true, id: newId, changed: true };
+}
+
 // ---- payments & renewals ---------------------------------------------------
 export async function listPayments(customerId) {
   if (usePg) {

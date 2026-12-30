@@ -41,17 +41,17 @@ export default async function AdminRenewalsPage({ searchParams }) {
             <tbody>
               {pending.map((r) => (
                 <tr key={r.id}>
-                  <td>
+                  <td data-label="Customer">
                     <Link href={`/admin/customers/${r.customer_id}`}><strong>{r.full_name}</strong></Link>
                     <br /><span className="muted">{r.customer_id}</span>
                     {r.phone_whatsapp ? <><br /><WhatsAppLink phone={r.phone_whatsapp} text={`Assalam o Alaikum, Fiberon renewal (${r.customer_id}) ke baray mein message hai.`} /></> : null}
                     <br /><span className="muted">Current deadline: {fmtDate(r.deadline_date)}</span>
                   </td>
-                  <td>{r.package_mbps} Mbps</td>
-                  <td>{money(r.amount)}</td>
-                  <td>{r.method || "—"}</td>
-                  <td>{fmtDate(r.created_at)}</td>
-                  <td>
+                  <td data-label="Package">{r.package_mbps} Mbps</td>
+                  <td data-label="Amount">{money(r.amount)}</td>
+                  <td data-label="Method">{r.method || "—"}</td>
+                  <td data-label="Request Date">{fmtDate(r.created_at)}</td>
+                  <td data-label="Action">
                     <form action="/api/admin/renewals" method="post" style={{ display: "inline" }}>
                       <input type="hidden" name="id" value={r.id} />
                       <input type="hidden" name="action" value="confirm" />
@@ -79,11 +79,11 @@ export default async function AdminRenewalsPage({ searchParams }) {
               <tbody>
                 {recent.map((r) => (
                   <tr key={r.id}>
-                    <td><strong>{r.full_name}</strong><br /><span className="muted">{r.customer_id}</span></td>
-                    <td>{r.package_mbps} Mbps</td>
-                    <td>{money(r.amount)}</td>
-                    <td>{r.status}</td>
-                    <td>{fmtDate(r.confirmed_at || r.created_at)}</td>
+                    <td data-label="Customer"><strong>{r.full_name}</strong><br /><span className="muted">{r.customer_id}</span></td>
+                    <td data-label="Package">{r.package_mbps} Mbps</td>
+                    <td data-label="Amount">{money(r.amount)}</td>
+                    <td data-label="Status">{r.status}</td>
+                    <td data-label="Date">{fmtDate(r.confirmed_at || r.created_at)}</td>
                   </tr>
                 ))}
               </tbody>

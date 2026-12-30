@@ -2,6 +2,8 @@ import "./globals.css";
 import Link from "next/link";
 import { WHATSAPP_DISPLAY, waLink } from "../lib/constants";
 
+export const viewport = { width: "device-width", initialScale: 1 };
+
 export const metadata = {
   title: "Fiberon — Smooth. Secure. Speedy. | Unlimited Internet in Halah Pur",
   description:

@@ -31,6 +31,27 @@ export default async function AdminCustomerDetail({ params, searchParams }) {
           Renewal confirm ho gayi. Nayi deadline: <strong>{fmtDate(c.deadline_date)}</strong>
         </div>
       )}
+      {sp?.idchanged && (
+        <div className="success">
+          Customer ID change ho gayi. Nayi ID: <strong>{c.id}</strong> — customer ko
+          ye nayi ID bata dein, purani ID ab kaam nahi karegi.
+        </div>
+      )}
+      {sp?.idsame && (
+        <div className="success">
+          Ye ID pehle se isi customer ki hai: <strong>{c.id}</strong>. Kuch change nahi hua.
+        </div>
+      )}
+      {sp?.iderror === "duplicate" && (
+        <div className="error">
+          Ye ID pehle se kisi aur customer ke paas hai. Koi aur number choose karein.
+        </div>
+      )}
+      {sp?.iderror === "invalid" && (
+        <div className="error">
+          ID ka format sahi nahi. Is tarah likhein: <strong>FIB101</strong> ya sirf <strong>101</strong>.
+        </div>
+      )}
 
       <div className="kv">
         <div><span>Package</span><b>{c.package_mbps} Mbps — {money(c.monthly_fee)}/mo</b></div>
@@ -64,6 +85,27 @@ export default async function AdminCustomerDetail({ params, searchParams }) {
         </form>
       </div>
 
+      <div className="panel panel-wide" style={{ marginBottom: 24, borderTop: "4px solid var(--gold)" }}>
+        <h3 style={{ color: "var(--navy)", marginBottom: 14 }}>Change Customer ID</h3>
+        <p className="muted" style={{ marginBottom: 16 }}>
+          Current ID: <strong style={{ color: "var(--navy)" }}>{c.id}</strong>. Nayi ID
+          likh kar save karein — payment history, renewals aur complaints isi customer
+          ke saath nayi ID par chali jayengi. Customer ko nayi ID batani hogi, purani
+          ID phir kaam nahi karegi.
+        </p>
+        <form action="/api/admin/customers/rename-id" method="post" className="toolbar" style={{ marginBottom: 0, alignItems: "center" }}>
+          <input type="hidden" name="current_id" value={c.id} />
+          <input
+            name="new_id"
+            placeholder="Nayi ID, jaise FIB101 ya 101"
+            required
+            autoComplete="off"
+            style={{ minWidth: 240 }}
+          />
+          <button className="btn btn-cyan btn-small" type="submit">Save New ID</button>
+        </form>
+      </div>
+
       <div className="panel panel-wide" style={{ marginBottom: 24 }}>
         <h3 style={{ color: "var(--navy)", marginBottom: 14 }}>Edit Customer</h3>
         <CustomerForm customer={c} submitLabel="Save Changes" />
@@ -79,11 +121,11 @@ export default async function AdminCustomerDetail({ params, searchParams }) {
             <tbody>
               {payments.map((p) => (
                 <tr key={p.id}>
-                  <td>{fmtDate(p.paid_at)}</td>
-                  <td>{p.package_mbps ? `${p.package_mbps} Mbps` : "—"}</td>
-                  <td>{money(p.amount)}</td>
-                  <td>{p.method || "—"}</td>
-                  <td>{p.note || "—"}</td>
+                  <td data-label="Date">{fmtDate(p.paid_at)}</td>
+                  <td data-label="Package">{p.package_mbps ? `${p.package_mbps} Mbps` : "—"}</td>
+                  <td data-label="Amount">{money(p.amount)}</td>
+                  <td data-label="Method">{p.method || "—"}</td>
+                  <td data-label="Note">{p.note || "—"}</td>
                 </tr>
               ))}
             </tbody>

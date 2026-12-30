@@ -104,6 +104,45 @@ export default function HomePage() {
           </p>
         </section>
 
+        <section className="referral" aria-label="Referral offer">
+          <p className="kicker">Refer &amp; Earn</p>
+          <h2>Get 1 Month <span className="gold-text">FREE</span></h2>
+          <p className="lead">
+            Share Fiberon with your friends and neighbours. When they get a new
+            WiFi setup installed through your referral, we reward you with a
+            free or half-price month of internet.
+          </p>
+          <div className="referral-grid">
+            <div className="referral-card referral-best">
+              <span className="badge">BEST OFFER</span>
+              <div className="referral-count">2 <small>Referrals</small></div>
+              <h3>One Month Completely Free</h3>
+              <p>
+                Refer <strong>two new customers</strong> for a new WiFi setup
+                and enjoy <strong>one month of free internet</strong> on us.
+              </p>
+            </div>
+            <div className="referral-card">
+              <div className="referral-count">1 <small>Referral</small></div>
+              <h3>One Month at Half Price</h3>
+              <p>
+                Refer <strong>one new customer</strong> for a new WiFi setup
+                and get your next month at <strong>half payment</strong>.
+              </p>
+            </div>
+          </div>
+          <p className="mt referral-cta">
+            <a
+              className="btn btn-gold"
+              href={waLink("Assalam o Alaikum, I would like to claim the Fiberon Refer & Earn offer (1 month free). I have a referral for a new WiFi setup.")}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Claim This Offer on WhatsApp: {WHATSAPP_DISPLAY}
+            </a>
+          </p>
+        </section>
+
         <section>
           <p className="kicker">Why Fiberon</p>
           <h2>Smooth. Secure. Speedy.</h2>

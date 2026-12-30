@@ -53,17 +53,17 @@ export default async function AdminCustomersPage({ searchParams }) {
             <tbody>
               {customers.map((c) => (
                 <tr key={c.id}>
-                  <td>
+                  <td data-label="Customer">
                     <strong>{c.full_name}</strong>
                     {c.phone_whatsapp ? <><br /><WhatsAppLink phone={c.phone_whatsapp} text={`Assalam o Alaikum, Fiberon ki taraf se aap ke package (${c.id}) ke baray mein message hai.`} /></> : null}
                     {c.router_place ? <><br /><span className="muted">Router: {c.router_place}</span></> : null}
                   </td>
-                  <td>{c.id}</td>
-                  <td>{c.package_mbps} Mbps<br />{money(c.monthly_fee)}/mo</td>
-                  <td>{fmtDate(c.deadline_date)}</td>
-                  <td><StatusBadge status={customerStatus(c)} /></td>
-                  <td>{c.location_address || <span className="muted">Not set</span>}</td>
-                  <td><Link className="btn btn-navy btn-small" href={`/admin/customers/${c.id}`}>Open</Link></td>
+                  <td data-label="ID">{c.id}</td>
+                  <td data-label="Package">{c.package_mbps} Mbps<br />{money(c.monthly_fee)}/mo</td>
+                  <td data-label="Deadline">{fmtDate(c.deadline_date)}</td>
+                  <td data-label="Status"><StatusBadge status={customerStatus(c)} /></td>
+                  <td data-label="Location">{c.location_address || <span className="muted">Not set</span>}</td>
+                  <td data-label=""><Link className="btn btn-navy btn-small" href={`/admin/customers/${c.id}`}>Open</Link></td>
                 </tr>
               ))}
             </tbody>

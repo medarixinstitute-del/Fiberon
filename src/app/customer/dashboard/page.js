@@ -78,10 +78,10 @@ export default async function CustomerDashboard() {
                 <tbody>
                   {payments.map((p) => (
                     <tr key={p.id}>
-                      <td>{fmtDate(p.paid_at)}</td>
-                      <td>{p.package_mbps ? `${p.package_mbps} Mbps` : "—"}</td>
-                      <td>{money(p.amount)}</td>
-                      <td>{p.method || "—"}</td>
+                      <td data-label="Date">{fmtDate(p.paid_at)}</td>
+                      <td data-label="Package">{p.package_mbps ? `${p.package_mbps} Mbps` : "—"}</td>
+                      <td data-label="Amount">{money(p.amount)}</td>
+                      <td data-label="Method">{p.method || "—"}</td>
                     </tr>
                   ))}
                 </tbody>
